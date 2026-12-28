@@ -28,12 +28,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // The app is always dark, so the status bar icons must be light.
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        // Ready before the first link is tapped.
+        AdBlockLists.prepare(this)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { vm.arrive() } }
         setContent { CmhyTheme { App(vm, ::browse, ::copy, ::copied) } }
     }
 
     private fun browse(url: String) {
         if (vm.follow(url)) return
+        if (vm.prefs.ownBrowser && url.startsWith("http", true)) return BrowserActivity.open(this, url)
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (e: ActivityNotFoundException) {

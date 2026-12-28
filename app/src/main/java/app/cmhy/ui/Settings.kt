@@ -27,6 +27,7 @@ import app.cmhy.R
 import app.cmhy.Screen
 import app.cmhy.Ui
 import app.cmhy.core.Pages
+import app.cmhy.core.SiteRules
 import app.cmhy.core.World
 
 @Composable
@@ -39,8 +40,24 @@ fun SettingsScreen(vm: MainViewModel, w: World) {
             OutlinedButton(onClick = { vm.update(manual = true) }, enabled = progress == null, modifier = Modifier.fillMaxWidth()) { Text(if (progress == null) "Update now" else "Updating…") }
             Text("Everything here is written by the FMHY community and comes from its GitHub page. It's kept on your phone, so it also works offline.", color = Ink.muted, fontSize = 13.sp)
         }
+        Heading("Browser")
+        BrowserSettings(vm)
         Heading("App updates")
         UpdateSettings(vm)
+    }
+}
+
+@Composable
+private fun BrowserSettings(vm: MainViewModel) {
+    var own by remember { mutableStateOf(vm.prefs.ownBrowser) }
+    var rules by remember { mutableStateOf(vm.prefs.rules) }
+    Toggle("Open links in CMHY", "Uses the built-in browser, which blocks ads, pop-ups and redirects", own) { own = it; vm.prefs.ownBrowser = it }
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val exceptions = rules.adsOff.size + rules.jumpsOn.size + rules.allowed.size
+        if (exceptions > 0) OutlinedButton(onClick = { rules = SiteRules(); vm.prefs.rules = rules; vm.say("Blocking is back on everywhere") }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (exceptions == 1) "Remove 1 exception you made" else "Remove $exceptions exceptions you made")
+        }
+        OutlinedButton(onClick = vm::clearBrowser, modifier = Modifier.fillMaxWidth()) { Text("Clear cookies and site data") }
     }
 }
 

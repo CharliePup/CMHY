@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import app.cmhy.core.SiteRules
 
 class CmhyApp : Application() {
     lateinit var store: Store
@@ -41,6 +42,17 @@ class Prefs(context: Context) {
     var checked: Long
         get() = p.getLong("checked", 0)
         set(v) = p.edit().putLong("checked", v).apply()
+
+    // The browser
+    var ownBrowser: Boolean
+        get() = p.getBoolean("ownBrowser", true)
+        set(v) = p.edit().putBoolean("ownBrowser", v).apply()
+    /** What the user has allowed on which sites. */
+    var rules: SiteRules
+        get() = SiteRules(set("adsOff"), set("jumpsOn"), set("allowed"))
+        set(v) = p.edit().putStringSet("adsOff", v.adsOff).putStringSet("jumpsOn", v.jumpsOn).putStringSet("allowed", v.allowed).apply()
+
+    private fun set(name: String): Set<String> = p.getStringSet(name, null)?.toSet().orEmpty()
 
     // The second list. Everything about it stays on the phone.
     var hiddenOn: Boolean

@@ -1,6 +1,9 @@
 package app.cmhy
 
 import android.app.Application
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import android.webkit.WebView
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.cmhy.core.Hit
@@ -164,6 +167,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetHidden() { viewModelScope.launch { store.forgetHidden() } }
 
     fun shown(s: Saved) = s.page != Pages.HIDDEN || world.value?.page(Pages.HIDDEN) != null
+
+    /** Signs out of every site opened in the browser and empties its cache. */
+    fun clearBrowser() {
+        CookieManager.getInstance().removeAllCookies(null)
+        WebStorage.getInstance().deleteAllData()
+        WebView(getApplication<Application>()).apply { clearCache(true); destroy() }
+        say("Cookies and site data cleared")
+    }
 
     // App updates
 
