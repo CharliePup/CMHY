@@ -16,8 +16,7 @@ shown() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out
 
 adb install CMHY.apk; adb shell pm grant app.cmhy.lite android.permission.POST_NOTIFICATIONS
 adb logcat -c; adb shell am start -n app.cmhy.lite/app.cmhy.MainActivity; shot 30-browse 45; shown browse
-tap "=Search"; for q in nsfw hentai porn wallhaven animepahe vlc; do adb shell input text $q; sleep 3; shot 31-$q 0; shown "search $q"; tap "=Clear"; done
-adb shell input keyevent BACK; sleep 1; tap "=Browse"; tap "=Settings"; shot 32-settings 5; shown settings
+tap "=Settings"; shot 32-settings 5; shown settings
 for i in 1 2 3 4 5 6 7; do adb shell input tap 1006 202; done; sleep 2; shown "after logo taps"
 adb shell input keyevent BACK; sleep 1; tap "Movies, TV"; tap "Stream Aggregators"; tap "FlyStream"; shot 33-browser 14; shown browser
 tap "Edit the address"; tap "flystream.net"; adb shell input keyevent 67; adb shell input text "weather"; adb shell input keyevent 66; shot 34-safesearch 8; shown ddg
